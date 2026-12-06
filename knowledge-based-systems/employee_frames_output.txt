@@ -1,0 +1,154 @@
+
+from experta import *
+
+class EmployeeQuery(Fact):
+    """Represents a new employee's question."""
+    category = Field(str)
+    keyword = Field(str)
+
+class DepartmentInfo(Fact):
+    name = Field(str)
+    responsibilities = Field(list)
+
+class WorkflowInfo(Fact):
+    name = Field(str)
+    steps = Field(list)
+
+class PolicyInfo(Fact):
+    name = Field(str)
+    points = Field(list)
+
+class ToolInfo(Fact):
+    name = Field(str)
+    usage = Field(list)
+
+class FAQInfo(Fact):
+    question = Field(str)
+    answer = Field(str)
+
+class FinanceExpertSystem(KnowledgeEngine):
+
+#a manager can add facts to the system using these functions
+
+    def add_department(self, name, responsibilities):
+        self.declare(DepartmentInfo(name=name.lower(), responsibilities=responsibilities))
+
+    def add_workflow(self, name, steps):
+        self.declare(WorkflowInfo(name=name.lower(), steps=steps))
+
+    def add_policy(self, name, points):
+        self.declare(PolicyInfo(name=name.lower(), points=points))
+
+    def add_tool(self, name, usage):
+        self.declare(ToolInfo(name=name.lower(), usage=usage))
+
+    def add_faq(self, question, answer):
+        self.declare(FAQInfo(question=question.lower(), answer=answer))
+
+
+#Departments
+    @Rule(EmployeeQuery(category="department", keyword=MATCH.k),
+          DepartmentInfo(name=MATCH.n, responsibilities=MATCH.r),
+          TEST(lambda k, n: k.lower() in n))
+    def show_department(self, n, r):
+        print(f"\n Department: {n.title()}")
+        print("Responsibilities:")
+        for item in r:
+            print(f"- {item}")
+        print()
+
+#Workflow
+    @Rule(EmployeeQuery(category="workflow", keyword=MATCH.k),
+          WorkflowInfo(name=MATCH.n, steps=MATCH.s),
+          TEST(lambda k, n: k.lower() in n))
+    def show_workflow(self, n, s):
+        print(f"\n Workflow: {n.title()}")
+        print("Steps:")
+        for step in s:
+            print(f"{step}")
+        print()
+
+#policies
+    @Rule(EmployeeQuery(category="policy", keyword=MATCH.k),
+          PolicyInfo(name=MATCH.n, points=MATCH.p),
+          TEST(lambda k, n: k.lower() in n))
+    def show_policy(self, n, p):
+        print(f"\n Policy: {n.upper()}")
+        print("Key Points:")
+        for point in p:
+            print(f"- {point}")
+        print()
+
+#tools
+    @Rule(EmployeeQuery(category="tool", keyword=MATCH.k),
+          ToolInfo(name=MATCH.n, usage=MATCH.u),
+          TEST(lambda k, n: k.lower() in n))
+    def show_tool(self, n, u):
+        print(f"\n Tool: {n.title()}")
+        print("Used for:")
+        for item in u:
+            print(f"- {item}")
+        print()
+
+#faqs
+    @Rule(EmployeeQuery(category="faq", keyword=MATCH.k),
+          FAQInfo(question=MATCH.q, answer=MATCH.a),
+          TEST(lambda k, q: k.lower() in q))
+    def show_faq(self, q, a):
+        print(f"\n FAQ: {q}")
+        print(f"Answer: {a}\n")
+
+
+#fallback rule
+    @Rule(EmployeeQuery(category=MATCH.c, keyword=MATCH.k),
+          salience=-10)
+    def unknown(self, c, k):
+        print(f"\n No information found for '{k}' in category '{c}'.\n")
+
+
+#manager system
+if __name__ == "__main__":
+    engine = FinanceExpertSystem()
+    engine.reset()
+
+    # Manager adds knowledge dynamically
+    engine.add_department("Accounting", [
+        "Manage financial statements",
+        "Handle accounts payable & receivable",
+        "Perform monthly closing"
+    ])
+
+    engine.add_department("Risk Management", [
+        "Assess financial risks",
+        "Monitor credit exposure",
+        "Approve high-risk transactions"
+    ])
+
+    engine.add_workflow("Invoice Processing", [
+        "1. Receive invoice",
+        "2. Validate vendor",
+        "3. Match with PO",
+        "4. Approve payment",
+        "5. Release funds"
+    ])
+
+    engine.add_policy("AML", [
+        "Verify customer identity",
+        "Report suspicious activity",
+        "Maintain records for 5 years"
+    ])
+
+    engine.add_tool("Bloomberg Terminal", [
+        "Market data analysis",
+        "Trading operations",
+        "Portfolio monitoring"
+    ])
+
+    engine.add_faq("how to request vacation", "Submit a request through the HR portal.")
+
+    # Example employee queries
+    engine.declare(EmployeeQuery(category="department", keyword="risk"))
+    engine.declare(EmployeeQuery(category="tool", keyword="bloomberg"))
+    engine.declare(EmployeeQuery(category="faq", keyword="vacation"))
+
+    engine.run()

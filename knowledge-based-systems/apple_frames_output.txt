@@ -1,0 +1,120 @@
+
+from experta import *
+
+class Query(Fact):
+    """User query with type and keyword."""
+    type = Field(str)
+    keyword = Field(str)
+
+
+class AppleExpertSystem(KnowledgeEngine):
+
+#Products section
+#The TEST clause is how Experta lets you add boolean conditions without using if/else.
+#k.lower() makes the keyword lowercase
+#"iphone" in k.lower() → checks if the keyword contains “iphone”
+#"iPhone" → matches
+#"IPHONE 15" → matches
+
+"my iphone battery" → matches
+    @Rule(Query(type="product", keyword=MATCH.k),
+          TEST(lambda k: "iphone" in k.lower()))
+    def product_iphone(self):
+        print("\n Product: iPhone 15")
+        print("Category: Smartphone")
+        print("Price: $799")
+        print("Description: Latest iPhone with A17 chip.\n")
+
+    @Rule(Query(type="product", keyword=MATCH.k),
+          TEST(lambda k: "macbook" in k.lower()))
+    def product_macbook(self):
+        print("\n Product: MacBook Air M3")
+        print("Category: Laptop")
+        print("Price: $1199")
+        print("Description: Lightweight laptop with M3 chip.\n")
+
+    @Rule(Query(type="product", keyword=MATCH.k),
+          TEST(lambda k: "watch" in k.lower()))
+    def product_watch(self):
+        print("\n Product: Apple Watch Series 9")
+        print("Category: Wearable")
+        print("Price: $399")
+        print("Description: Health and fitness smartwatch.\n")
+
+
+   #Articles section 
+
+    @Rule(Query(type="article", keyword=MATCH.k),
+          TEST(lambda k: "software" in k.lower() or "ios" in k.lower()))
+    def article_ios(self):
+        print("\n Article: Apple Releases iOS 18")
+        print("Summary: iOS 18 introduces new AI features and improved privacy.\n")
+
+    @Rule(Query(type="article", keyword=MATCH.k),
+          TEST(lambda k: "macbook" in k.lower() or "hardware" in k.lower()))
+    def article_macbook(self):
+        print("\n Article: Apple Announces New MacBooks")
+        print("Summary: New MacBook models with M3 chips announced.\n")
+
+
+#FAQs section
+
+    @Rule(Query(type="faq", keyword=MATCH.k),
+          TEST(lambda k: "reset" in k.lower()))
+    def faq_reset(self):
+        print("\n FAQ: How do I reset my iPhone?")
+        print("Answer: Go to Settings → General → Reset → Reset All Settings.\n")
+
+    @Rule(Query(type="faq", keyword=MATCH.k),
+          TEST(lambda k: "applecare" in k.lower()))
+    def faq_applecare(self):
+        print("\n FAQ: What is AppleCare?")
+        print("Answer: AppleCare is an extended warranty and support service.\n")
+
+    @Rule(Query(type="faq", keyword=MATCH.k),
+          TEST(lambda k: "warranty" in k.lower()))
+    def faq_warranty(self):
+        print("\n FAQ: How to check warranty?")
+        print("Answer: Visit checkcoverage.apple.com and enter your serial number.\n")
+
+
+  #Support issues 
+
+    @Rule(Query(type="support", keyword=MATCH.k),
+          TEST(lambda k: "battery" in k.lower()))
+    def support_battery(self):
+        print("\n Support: Battery Issue")
+        print("Recommendation: Enable Low Power Mode or reduce background activity.\n")
+
+    @Rule(Query(type="support", keyword=MATCH.k),
+          TEST(lambda k: "screen" in k.lower()))
+    def support_screen(self):
+        print("\n Support: Screen Issue")
+        print("Recommendation: Check for cracks or unresponsive areas.\n")
+
+    @Rule(Query(type="support", keyword=MATCH.k),
+          TEST(lambda k: "performance" in k.lower()))
+    def support_performance(self):
+        print("\n Support: Performance Issue")
+        print("Recommendation: Restart device or update to latest software.\n")
+
+
+#In case keyword was not found 
+    @Rule(Query(type=MATCH.t, keyword=MATCH.k),
+          salience=-10)
+    def unknown(self, t, k):
+        print(f"\n No matching information found for '{k}' in category '{t}'.\n")
+
+
+
+if __name__ == "__main__":
+    engine = AppleExpertSystem()
+    engine.reset()
+
+    # Example queries
+    engine.declare(Query(type="product", keyword="iPhone"))
+    engine.declare(Query(type="faq", keyword="reset"))
+    engine.declare(Query(type="article", keyword="software"))
+    engine.declare(Query(type="support", keyword="battery"))
+
+    engine.run()

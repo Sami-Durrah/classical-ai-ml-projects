@@ -1,0 +1,13 @@
+numpy
+pandas
+scikit-learn
+seaborn
+matplotlib
+joblib
+scikit-fuzzy
+experta
+rdflib
+networkx
+node2vec
+streamlit
+jupyter
