@@ -23,6 +23,16 @@ with contextlib.redirect_stdout(io.StringIO()):  # product_catalog_oop prints it
     import product_catalog_oop as kbs_oop  # noqa: E402
 
 st.set_page_config(page_title="Knowledge-Based Systems", layout="wide")
+# Right-to-left layout for the Arabic interface; inputs, code, tables and sliders stay left-to-right
+st.markdown("""<style>
+.stApp, [data-testid="stSidebar"] { direction: rtl; }
+.stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp li, .stApp label { text-align: right; }
+.stApp input, .stApp textarea, .stApp code, .stApp pre, .stApp [data-baseweb="select"],
+.stApp [data-testid="stDataFrame"], .stApp [data-testid="stTable"], .stApp [data-testid="stSlider"],
+.stApp [data-testid="stFileUploaderDropzone"], .stApp [data-testid="stVegaLiteChart"], .stApp video { direction: ltr; }
+[data-baseweb="tab-highlight"] { display: none; }
+[data-baseweb="tab"][aria-selected="true"] { box-shadow: inset 0 -2px 0 #ff4b4b; }
+</style>""", unsafe_allow_html=True)
 st.title("الأنظمة القائمة على المعرفة — Knowledge-Based Systems")
 st.caption("أربع طرق لتمثيل المعرفة: أنطولوجيا RDF، إطارات (Frames)، شبكة دلالية، وتمثيل كائني (OOP).")
 
